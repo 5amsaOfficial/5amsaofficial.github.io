@@ -119,16 +119,16 @@ body::before{
 .bubble::after{content:"";position:absolute;bottom:-7px;right:24px;width:11px;height:11px;
   background:rgba(255,233,199,.97);border-right:2px solid #1a2f44;border-bottom:2px solid #1a2f44;transform:rotate(45deg)}
 .pilot{position:absolute;bottom:16px;right:12px;width:48px;height:48px;image-rendering:pixelated}
-.pathbar{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(rgba(14,26,43,0),rgba(14,26,43,.94) 40%);padding:30px 16px 26px}
+.pathbar{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(rgba(14,26,43,0),rgba(14,26,43,.74) 26%,rgba(14,26,43,.97) 58%);padding:30px 16px 26px}
 .path{position:relative;height:26px;direction:ltr}
 .rail{position:absolute;top:11px;left:0;right:0;height:3px;background:repeating-linear-gradient(90deg,var(--edge2) 0 6px,transparent 6px 12px)}
 .railfill{position:absolute;top:11px;left:0;height:3px;background:var(--gold);box-shadow:0 0 10px rgba(255,196,92,.7);transition:width .3s linear}
 .stop{position:absolute;top:5px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center}
 .stop .node{width:9px;height:9px;background:var(--edge2);border:2px solid #070d14;transform:rotate(45deg);transition:background .3s}
 .stop.done .node{background:var(--gold);box-shadow:0 0 8px var(--gold)}
-.stop .nm{position:absolute;top:14px;font-size:10.5px;color:#8daac7;white-space:nowrap;font-weight:600}
+.stop .nm{position:absolute;top:14px;font-size:10.5px;color:#a9c3dc;white-space:nowrap;font-weight:600;text-shadow:1.5px 1.5px 0 rgba(5,12,21,.9)}
 .stop.done .nm{color:var(--cream)}
-.planemk{position:absolute;top:0;width:24px;height:24px;transform:translateX(-50%);transition:left .3s linear;filter:drop-shadow(0 0 6px rgba(255,196,92,.85))}
+.planemk{position:absolute;top:1px;width:34px;height:18px;transform:translateX(-50%);transition:left .3s linear;image-rendering:pixelated;filter:drop-shadow(0 2px 0 rgba(2,6,12,.55))}
 .controls{display:grid;grid-template-columns:1fr 210px;gap:10px;margin-top:11px;align-items:stretch}
 .timerbox{display:flex;align-items:center;gap:12px;background:var(--panel);border:2px solid var(--edge);padding:9px 12px;box-shadow:4px 4px 0 #02060c;flex-wrap:wrap}
 .timerbox .lbl{font-size:10.5px;color:var(--dim);line-height:1.6}
@@ -438,7 +438,8 @@ function textW(txt,s,sp){sp=sp==null?1:sp;return [...txt].length*(5+sp)*s-s;}
 
 /* ============ plane sprite ============ */
 function buildPlane(){
-  const cv=mk(50,26),x=cv.getContext('2d');
+  const S=2, cv=mk(50*S,26*S), x=cv.getContext('2d');
+  x.scale(S,S); x.imageSmoothingEnabled=false;
   // far wing
   rct(x,20,6,12,1,P.metalD); rct(x,24,5,8,1,P.metal);
   // tail fin (swept, solid)
@@ -448,7 +449,7 @@ function buildPlane(){
   // fuselage
   rct(x,5,8,39,8,P.body); rct(x,6,8,37,1,P.bodyHi); rct(x,5,15,39,1,P.bodySh);
   // nose
-  for(let i=0;i<5;i++){const t=Math.round(i*0.7); rct(x,44+i,9+t,1,6-Math.round(i*1.3),P.body);}
+  for(let i=0;i<5;i++){const t2=Math.round(i*0.7); rct(x,44+i,9+t2,1,6-Math.round(i*1.3),P.body);}
   // livery stripe
   rct(x,5,13,39,1,P.orange); rct(x,5,14,39,1,P.orangeD);
   // tailplane
@@ -466,21 +467,74 @@ function buildPlane(){
   rct(x,36,9,5,3,P.glass); rct(x,37,9,3,1,P.bodyHi); rct(x,36,11,5,1,P.glassD);
   // door + tail mark
   rct(x,8,9,2,6,P.bodySh); rct(x,4,4,2,2,P.gold);
+  /* ---- fine grid detail (half-unit) ---- */
+  // fuselage top highlight + belly shade bands
+  x.fillStyle='rgba(255,255,255,.35)'; x.fillRect(6,8.5,37,0.5);
+  x.fillStyle='rgba(0,0,0,.18)'; x.fillRect(6,15,37,0.5);
+  x.fillStyle='rgba(255,255,255,.14)'; x.fillRect(6,12,37,0.5);
+  // panel seams along the fuselage
+  [14.5,22.5,30.5,38.5].forEach(sx2=>{x.fillStyle='rgba(0,0,0,.13)'; x.fillRect(sx2,9,0.5,5.5);});
+  // window glass highlights
+  [12,16,20,24,28].forEach(wx=>{
+    x.fillStyle='rgba(255,255,255,.55)'; x.fillRect(wx+0.5,10.5,1,0.5);
+    x.fillStyle='rgba(0,0,0,.25)'; x.fillRect(wx,11.5,2,0.5);
+  });
+  // cockpit frame divider + glare
+  x.fillStyle='rgba(0,0,0,.35)'; x.fillRect(38.5,9,0.5,3);
+  x.fillStyle='rgba(255,255,255,.45)'; x.fillRect(37,9.5,1.5,0.5);
+  // engine intake ring + pylon
+  x.fillStyle='#9fb2c4'; x.fillRect(15.5,19,8,0.5);
+  x.fillStyle='rgba(0,0,0,.30)'; x.fillRect(15,20.5,9,0.5);
+  x.fillStyle='rgba(255,255,255,.20)'; x.fillRect(16,19.5,6,0.5);
+  // wing leading-edge light + flap lines
+  x.fillStyle='rgba(255,255,255,.22)'; x.fillRect(12,16.5,21,0.5);
+  x.fillStyle='rgba(0,0,0,.16)'; x.fillRect(18,18,9,0.5); x.fillRect(22,19,7,0.5);
+  // tail fin stripes + logo
+  x.fillStyle='rgba(255,255,255,.18)'; x.fillRect(3,4,1,5);
+  x.fillStyle=P.gold; x.fillRect(4.5,3.5,1,1);
+  x.fillStyle='rgba(0,0,0,.18)'; x.fillRect(2,7.5,8,0.5);
+  // nose highlight
+  x.fillStyle='rgba(255,255,255,.35)'; x.fillRect(45,9.5,3,0.5);
   outline(cv,P.ink);
   return cv;
 }
 const PLANE=buildPlane();
 function drawPlane(x,px,py,ang,t){
   x.save(); x.translate(Math.round(px),Math.round(py)); x.rotate(ang||0);
-  x.drawImage(PLANE,-24,-12);
-  const ph=(t*1.3)%1, rr=ph<0.5?5:2.5;
-  x.fillStyle='rgba(255,236,200,.35)';
-  for(let i=-rr;i<=rr;i++){const h=Math.round(Math.sqrt(Math.max(0,rr*rr-i*i))*0.85);
-    x.fillRect(24,12+i-h,1,h*2);}
-  x.fillStyle='#ffe9c7'; x.fillRect(24,11,2,3);
+  x.drawImage(PLANE,-32,-16.5,64,33);
+  const ph=(t*1.3)%1, rr=ph<0.5?3:1.5;
+  x.fillStyle='rgba(255,214,150,.55)';
+  for(let i=-rr;i<=rr;i++){const h=Math.round(Math.sqrt(Math.max(0,rr*rr-i*i))*0.7);
+    x.fillRect(-33,12+i-h,1.5,h*2);}
+  x.fillStyle='#ffe9c7'; x.fillRect(-31,11.5,2,2);
   x.restore();
 }
 /* ============ pilot + friends ============ */
+function buildPlaneMark(){
+  const S=2, cv=mk(34*S,18*S), x=cv.getContext('2d');
+  x.scale(S,S);
+  // ink silhouette (1 unit border)
+  rct(x,3,5,27,8,P.ink); rct(x,30,6,4,6,P.ink); rct(x,4,0,6,6,P.ink);
+  rct(x,11,12,14,4,P.ink); rct(x,13,3,10,2,P.ink); rct(x,16,14,7,2,P.ink);
+  // fuselage
+  rct(x,4,6,25,6,P.body); rct(x,5,6,23,1,P.bodyHi); rct(x,4,11,25,1,P.bodySh);
+  // nose + cockpit
+  rct(x,31,7,3,4,P.body); rct(x,31,7,1,1,P.bodyHi);
+  rct(x,26,7,4,3,P.glass); rct(x,26,9,4,1,P.glassD); rct(x,26,7,1,1,P.bodyHi);
+  // windows
+  [8,12,16,20].forEach(function(wx){rct(x,wx,8,2,2,P.win); rct(x,wx,8,2,1,'#fff0bb');});
+  // livery stripe
+  rct(x,4,10,25,1,P.orange); rct(x,4,11,25,1,P.orangeD);
+  // tail fin + gold mark
+  rct(x,5,1,4,5,P.orange); rct(x,5,1,4,1,P.orangeD); rct(x,5,2,1,2,P.gold);
+  // wings + engine
+  rct(x,12,12,12,2,P.metal); rct(x,12,13,12,1,P.metalD); rct(x,13,5,10,1,P.metalD);
+  rct(x,17,15,5,1,P.metalD); rct(x,17,14,5,1,P.metal);
+  // door
+  rct(x,6,7,1,3,P.bodySh);
+  return cv;
+}
+const PLANE_MARK=buildPlaneMark();
 function buildPilot(){
   const cv=mk(26,26),x=cv.getContext('2d');
   rct(x,6,8,14,12,P.skin); rct(x,7,7,12,1,P.skin);
@@ -590,10 +644,10 @@ function drawCity(x,off,baseY,col,lit){
   }
 }
 function planePos(p){
-  let y=112+Math.sin(p*Math.PI*3.4)*5;
+  let y=86+Math.sin(p*Math.PI*3.4)*4;
   let ang=Math.sin(p*Math.PI*3.4+1.2)*0.03;
-  if(p<0.07){const k=p/0.07, e=k*k*(3-2*k); y=168-(168-112)*e; ang=-0.30*(1-k);}
-  if(p>0.93){y=112+(p-0.93)*360; ang=-0.09;}
+  if(p<0.07){const k=p/0.07, e=k*k*(3-2*k); y=170-(170-86)*e; ang=-0.30*(1-k);}
+  if(p>0.93){y=86+(p-0.93)*380; ang=-0.09;}
   return {x:96+p*320,y,ang};
 }
 function renderScene(x,W,H,o){
@@ -780,7 +834,7 @@ function renderScene(x,W,H,o){
       const q=Math.max(0,p-i*0.008), pp=planePos(q);
       const a=(1-i/17)*0.5;
       x.fillStyle=`rgba(255,240,220,${a.toFixed(2)})`;
-      const sz=i<5?3:2; x.fillRect(Math.round(pp.x-14),Math.round(pp.y+1+(o.yoff||0)),sz,sz);
+      const sz=i<5?3:2; x.fillRect(Math.round(pp.x-30),Math.round(pp.y+1+(o.yoff||0)),sz,sz);
     }
   }
   if(o.plane){
@@ -894,8 +948,8 @@ function buildPath(){
     p.appendChild(d);
   });
   const mk2=document.createElement('canvas'); mk2.className='planemk'; mk2.id='planemk';
-  mk2.width=24;mk2.height=24;
-  const mx=mk2.getContext('2d'); mx.drawImage(PLANE,-6,-4,38,21);
+  mk2.width=68;mk2.height=36;
+  const mx=mk2.getContext('2d'); mx.imageSmoothingEnabled=false; mx.drawImage(PLANE_MARK,0,0);
   p.appendChild(mk2);
 }
 
@@ -954,6 +1008,16 @@ function cabinPerson(x,px,py,i,reading){
   x.fillStyle='rgba(0,0,0,.25)'; x.fillRect(px+11,py+4,1,1); x.fillRect(px+16,py+4,1,1);
   x.fillStyle='#8d5a3c'; x.fillRect(px+12,py+9,3,1);
   x.fillStyle='rgba(255,120,120,.18)'; x.fillRect(px+8,py+7,2,2); x.fillRect(px+17,py+7,2,2);
+  /* --- fine grid: brows, nose, lip line, hair sheen, collar, folds --- */
+  x.fillStyle='rgba(0,0,0,.34)'; x.fillRect(px+10,py+3.5,2,0.5); x.fillRect(px+15,py+3.5,2,0.5);
+  x.fillStyle='rgba(255,255,255,.55)'; x.fillRect(px+11,py+6.5,0.5,0.5); x.fillRect(px+16,py+6.5,0.5,0.5);
+  x.fillStyle='rgba(0,0,0,.15)'; x.fillRect(px+13,py+7.5,0.5,1.5);
+  x.fillStyle='rgba(0,0,0,.28)'; x.fillRect(px+12,py+9.5,3,0.5);
+  x.fillStyle='rgba(255,255,255,.12)'; x.fillRect(px+7,py+2,12,0.5);
+  x.fillStyle='rgba(0,0,0,.20)'; x.fillRect(px+8,py+15,10,0.5);
+  x.fillStyle='rgba(255,255,255,.16)'; x.fillRect(px+9,py+16,0.5,4);
+  x.fillStyle='rgba(0,0,0,.14)'; x.fillRect(px+4,py+24,18,0.5);
+  x.fillStyle='rgba(255,255,255,.12)'; x.fillRect(px+1.5,py+18,0.5,10);
   if(reading){
     x.fillStyle=CAB.cream; x.fillRect(px+2,py+36,22,8);
     x.fillStyle='#e6cba4'; x.fillRect(px+2,py+42,22,2);
@@ -991,6 +1055,19 @@ function cabinSeat(x,sx){
   x.fillStyle='rgba(0,0,0,.32)'; x.fillRect(sx+4,212,70,4);
   x.fillStyle=CAB.seatD; x.fillRect(sx+16,207,22,4);                    // life-vest pouch
   x.fillStyle='rgba(255,255,255,.10)'; x.fillRect(sx+16,207,22,1);
+  /* --- fine grid: piping, stitching, seams, edge light --- */
+  x.fillStyle='rgba(255,255,255,.15)'; x.fillRect(sx+6.5,159,0.5,47);
+  x.fillStyle='rgba(255,255,255,.10)'; x.fillRect(sx+70.5,159,0.5,47);
+  x.fillStyle='rgba(0,0,0,.20)'; x.fillRect(sx+8,160.5,60,0.5);
+  for(let sy=167;sy<206;sy+=6.5){x.fillStyle='rgba(0,0,0,.13)'; x.fillRect(sx+9,sy,60,0.5);}
+  x.fillStyle='rgba(255,255,255,.20)'; x.fillRect(sx+8.5,135.5,61,0.5);
+  x.fillStyle='rgba(0,0,0,.26)'; x.fillRect(sx+8,148.5,62,0.5);
+  x.fillStyle='rgba(255,255,255,.12)'; x.fillRect(sx+2.5,152,0.5,64);
+  x.fillStyle='rgba(0,0,0,.26)'; x.fillRect(sx+75.5,152,0.5,64);
+  x.fillStyle='rgba(255,255,255,.16)'; x.fillRect(sx+4.5,184.5,7,0.5);
+  x.fillStyle='rgba(255,255,255,.16)'; x.fillRect(sx+66.5,184.5,10,0.5);
+  x.fillStyle='rgba(0,0,0,.22)'; x.fillRect(sx+5,215.5,68,0.5);
+  x.fillStyle='rgba(255,255,255,.10)'; x.fillRect(sx+6.5,203.5,64,0.5);
 }
 /* window: frame + sunset sky + rim light */
 function cabinWindow(x,wx,wy,ww,wh,p,t){
@@ -1020,6 +1097,17 @@ function cabinWindow(x,wx,wy,ww,wh,p,t){
   // shade
   x.fillStyle='#1b3045';x.fillRect(wx-4,wy-9,ww+8,4);
   x.fillStyle='#294664';x.fillRect(wx-4,wy-9,ww+8,1);
+  /* --- fine grid: frame bevel, shade ridges, glass reflection --- */
+  x.fillStyle='rgba(255,255,255,.18)';x.fillRect(wx-3.5,wy-5.5,ww+7,0.5);
+  x.fillStyle='rgba(0,0,0,.38)';x.fillRect(wx-3.5,wy+wh+4.5,ww+7,0.5);
+  x.fillStyle='#0c1826';x.fillRect(wx-4.5,wy-3,0.5,wh+6);
+  x.fillStyle='rgba(255,255,255,.12)';x.fillRect(wx-4.5,wy-3,0.5,2);
+  x.fillStyle='rgba(255,255,255,.13)';x.fillRect(wx+ww*0.17,wy+1.5,0.5,wh-4);
+  x.fillStyle='rgba(255,255,255,.06)';x.fillRect(wx+ww*0.17+1.5,wy+2.5,0.5,wh-7);
+  x.fillStyle='rgba(255,233,168,.20)';x.fillRect(wx+ww*0.60-3,sunY-3.5,17,0.5);
+  x.fillStyle='rgba(255,246,207,.14)';x.fillRect(wx+ww*0.60-1,sunY+7,13,0.5);
+  x.fillStyle='rgba(60,26,54,.30)';x.fillRect(wx,wy+wh-8.5,ww,0.5);
+  for(let sr=0;sr<3;sr++){x.fillStyle='rgba(0,0,0,.22)';x.fillRect(wx-4,wy-9+1+sr*0.5,ww+8,0.5);}
 }
 function renderCabin(x,o){
   const t=o.t,p=o.p,bob=Math.round(Math.sin(t*1.1)*1.2);
@@ -1302,6 +1390,37 @@ function boot(){
 }
 boot();
 
+
+/* ===== crisp rendering: draw at device resolution, snap edges to device pixels ===== */
+(function(){
+  const _fr=CanvasRenderingContext2D.prototype.fillRect;
+  CanvasRenderingContext2D.prototype.fillRect=function(x,y,w,h){
+    const m=this.getTransform(), s=m.a||1;
+    if(s!==1&&m.b===0&&m.c===0){
+      x=Math.round(x*s)/s; y=Math.round(y*s)/s;
+      w=Math.max(1/s,Math.round(w*s)/s); h=Math.max(1/s,Math.round(h*s)/s);
+    }
+    return _fr.call(this,x,y,w,h);
+  };
+  const T=[[document.getElementById('scene'),480,270],[document.getElementById('cabin'),480,270],[document.getElementById('heroCanvas'),480,240]];
+  window.__fitCanvases=function(){
+    const dpr=Math.min(3,Math.max(2,window.devicePixelRatio||2));
+    T.forEach(function(p){
+      const cv=p[0], lw=p[1], lh=p[2];
+      if(!cv||!cv.clientWidth) return;
+      const W=Math.round(cv.clientWidth*dpr), H=Math.round(cv.clientWidth*(lh/lw)*dpr);
+      if(cv.width!==W||cv.height!==H){ cv.width=W; cv.height=H; }
+      const x=cv.getContext('2d'), s=W/lw;
+      x.setTransform(s,0,0,s,0,0);
+      x.imageSmoothingEnabled=false;
+    });
+  };
+  window.__fitCanvases();
+  addEventListener('resize',window.__fitCanvases);
+  addEventListener('orientationchange',window.__fitCanvases);
+  setTimeout(window.__fitCanvases,250);
+  setTimeout(window.__fitCanvases,900);
+})();
 </script>
 </body>
 </html>
